@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Generador de Sílabas</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Comic Sans MS', 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(160deg, #fef9e7 0%, #fdebd0 50%, #fadbd8 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* Slider de mayúsculas/minúsculas */
+  .slider-wrap {
+    width: 100%;
+    background: #fff;
+    border-radius: 50px;
+    padding: 10px 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .slider-labels {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: bold;
+    color: #7f8c8d;
+    padding: 0 4px;
+  }
+
+  .slider-labels span.active {
+    color: #e74c3c;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #aed6f1, #f9e79f);
+    outline: none;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e74c3c;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(231,76,60,0.5);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:active {
+    transform: scale(1.15);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e74c3c;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(231,76,60,0.5);
+    cursor: pointer;
+  }
+
+  /* Tarjeta de sílaba */
+  .syllable-card {
+    width: 100%;
+    min-height: 200px;
+    background: #fff;
+    border-radius: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+  }
+
+  .syllable-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .syllable-text {
+    font-size: 110px;
+    font-weight: bold;
+    color: #2c3e50;
+    line-height: 1;
+    text-align: center;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .syllable-text.pop {
+    transform: scale(1.15);
+  }
+
+  .syllable-text.fade {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  .syllable-hint {
+    margin-top: 12px;
+    font-size: 16px;
+    color: #95a5a6;
+    font-weight: normal;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Botón grande */
+  .big-button {
+    width: 100%;
+    height: 80px;
+    border: none;
+    border-radius: 40px;
+    background: linear-gradient(135deg, #e74c3c, #e67e22);
+    color: #fff;
+    font-size: 26px;
+    font-weight: bold;
+    font-family: inherit;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c0392b, 0 10px 25px rgba(231,76,60,0.4);
+    transition: transform 0.1s, box-shadow 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .big-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #c0392b, 0 5px 15px rgba(231,76,60,0.4);
+  }
+
+  .big-button .emoji {
+    font-size: 30px;
+  }
+
+  /* Instrucción */
+  .instruction {
+    font-size: 14px;
+    color: #95a5a6;
+    text-align: center;
+    margin: 0;
+  }
+
+  /* Animación de fondo sutil */
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .syllable-card {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  /* Responsive para pantallas muy pequeñas */
+  @media (max-height: 600px) {
+    .syllable-text { font-size: 80px; }
+    .syllable-card { min-height: 150px; }
+    .big-button { height: 65px; font-size: 22px; }
+    .container { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Slider mayúsculas/minúsculas -->
+  <div class="slider-wrap">
+    <div class="slider-labels">
+      <span id="labelMinus" class="active">minúsculas</span>
+      <span id="labelMayus">MAYÚSCULAS</span>
+    </div>
+    <input type="range" id="caseSlider" min="0" max="1" step="1" value="0" aria-label="Cambiar entre minúsculas y mayúsculas">
+  </div>
+
+  <!-- Tarjeta de sílaba -->
+  <div class="syllable-card">
+    <div class="syllable-text" id="syllableText">?</div>
+    <div class="syllable-hint" id="syllableHint">Pulsa el botón para empezar</div>
+  </div>
+
+  <!-- Botón grande -->
+  <button class="big-button" id="generateBtn">
+    <span class="emoji">🎲</span> ¡Nueva sílaba!
+  </button>
+
+  <p class="instruction">Toca el botón para generar una sílaba</p>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ============================================================
+  // DATOS: combinaciones válidas en español
+  // ============================================================
+
+  // Consonantes simples (sin 'q' ni 'c' problemáticas, se manejan aparte)
+  // y consonantes que pueden ir antes de vocal
+  const CONSONANTS_START = [
+    'b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm',
+    'n', 'ñ', 'p', 'r', 's', 't', 'v', 'w', 'x', 'y', 'z'
+  ];
+
+  // Vocales fuertes y débiles
+  const VOWELS = ['a', 'e', 'i', 'o', 'u'];
+
+  // Combinaciones especiales consonante + vocal (válidas en español)
+  // Incluye "que", "qui", "gue", "gui", "ce", "ci", etc.
+  const CV_SPECIAL = [
+    'que', 'qui', 'gue', 'gui',
+    'ce', 'ci',
+    'ge', 'gi',
+    'je', 'ji',
+    'lle', 'lli', 'llo', 'llu', 'lla',
+    'ñe', 'ñi', 'ño', 'ñu', 'ña',
+    'rra', 'rre', 'rri', 'rro', 'rru',
+    'cha', 'che', 'chi', 'cho', 'chu',
+    'ga', 'go', 'gu', 'gue', 'gui',
+    'ja', 'jo', 'ju', 'je', 'ji',
+    'ka', 'ke', 'ki', 'ko', 'ku',
+    'wa', 'we', 'wi', 'wo', 'wu',
+    'ya', 'ye', 'yi', 'yo', 'yu',
+    'za', 'ze', 'zi', 'zo', 'zu',
+    'xa', 'xe', 'xi', 'xo', 'xu'
+  ];
+
+  // Sílabas VC (vocal + consonante) válidas en español
+  // En español las sílabas VC suelen ser: al, el, il, ol, ul,
+  // ar, er, ir, or, ur, an, en, in, on, un, am, em, im, om, um,
+  // as, es, is, os, us, az, ez, iz, oz, uz, etc.
+  const VC_PATTERNS = [
+    // vocal + l
+    'al', 'el', 'il', 'ol', 'ul',
+    // vocal + r
+    'ar', 'er', 'ir', 'or', 'ur',
+    // vocal + n
+    'an', 'en', 'in', 'on', 'un',
+    // vocal + m
+    'am', 'em', 'im', 'om', 'um',
+    // vocal + s
+    'as', 'es', 'is', 'os', 'us',
+    // vocal + z
+    'az', 'ez', 'iz', 'oz', 'uz',
+    // vocal + d (pocas pero válidas: "ad", "ed", "id", "od", "ud")
+    'ad', 'ed', 'id', 'od', 'ud',
+    // vocal + x (válidas: "ex", "ax", "ox", etc.)
+    'ax', 'ex', 'ix', 'ox', 'ux',
+    // vocal + y (válidas: "ay", "ey", "oy", "uy")
+    'ay', 'ey', 'oy', 'uy'
+  ];
+
+  // ============================================================
+  // GENERADOR DE SÍLABAS
+  // ============================================================
+
+  /**
+   * Genera una sílaba aleatoria válida en español.
+   * Tipo A: Consonante + Vocal (CV) - la más común
+   * Tipo B: Vocal + Consonante (VC) - sílabas trabadas/inversas
+   */
+  function generateSyllable() {
+    // 70% probabilidad CV, 30% VC (más CV porque son más comunes)
+    const isCV = Math.random() < 0.7;
+
+    if (isCV) {
+      return generateCV();
+    } else {
+      return generateVC();
+    }
+  }
+
+  function generateCV() {
+    // 25% de probabilidad de usar una combinación especial
+    if (Math.random() < 0.25) {
+      return pickRandom(CV_SPECIAL);
+    }
+
+    // Generar consonante + vocal normal
+    const consonant = pickRandom(CONSONANTS_START);
+    const vowel = pickRandom(VOWELS);
+
+    // Evitar combinaciones inválidas:
+    // - "c" + "e"/"i" suena como "s" en latinoamérica, pero es válido
+    //   (ce, ci) → los incluimos como especiales, pero también pueden salir
+    //   de la combinación normal. No hay problema.
+    // - "g" + "e"/"i" → ge, gi (válido, suena fuerte)
+    // - "q" no está en CONSONANTS_START (solo va con u)
+    // - "h" + vocal es muda pero válida (ha, he, hi, ho, hu)
+    // - "r" + vocal: "ra", "re", etc. válidas
+    // - "w" + vocal: válidas en préstamos (wa, we...)
+
+    // Evitar "c" + "e"/"i" duplicado con especiales? No importa, es válido.
+    // Evitar "g" + "e"/"i"? También válido.
+
+    return consonant + vowel;
+  }
+
+  function generateVC() {
+    return pickRandom(VC_PATTERNS);
+  }
+
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  // ============================================================
+  // ESTADO Y UI
+  // ============================================================
+
+  const syllableText = document.getElementById('syllableText');
+  const syllableHint = document.getElementById('syllableHint');
+  const generateBtn = document.getElementById('generateBtn');
+  const caseSlider = document.getElementById('caseSlider');
+  const labelMinus = document.getElementById('labelMinus');
+  const labelMayus = document.getElementById('labelMayus');
+
+  let isUppercase = false;
+  let currentSyllable = '';
+  let isAnimating = false;
+
+  // Actualizar etiquetas del slider
+  function updateSliderLabels() {
+    if (isUppercase) {
+      labelMinus.classList.remove('active');
+      labelMayus.classList.add('active');
+    } else {
+      labelMinus.classList.add('active');
+      labelMayus.classList.remove('active');
+    }
+  }
+
+  // Aplicar formato (mayúsculas/minúsculas) al texto actual
+  function applyCase(text) {
+    return isUppercase ? text.toUpperCase() : text.toLowerCase();
+  }
+
+  // Mostrar sílaba con animación
+  function showSyllable(syllable) {
+    currentSyllable = syllable;
+    const displayText = applyCase(syllable);
+
+    if (isAnimating) return;
+    isAnimating = true;
+
+    // Fase 1: fade out
+    syllableText.classList.add('fade');
+    syllableText.classList.remove('pop');
+
+    setTimeout(() => {
+      syllableText.textContent = displayText;
+      syllableHint.textContent = getHint(syllable);
+
+      // Fase 2: fade in + pop
+      syllableText.classList.remove('fade');
+      // Forzar reflow para reiniciar animación
+      void syllableText.offsetWidth;
+      syllableText.classList.add('pop');
+
+      setTimeout(() => {
+        syllableText.classList.remove('pop');
+        isAnimating = false;
+      }, 250);
+    }, 150);
+  }
+
+  // Pista educativa según el tipo de sílaba
+  function getHint(syllable) {
+    const s = syllable.toLowerCase();
+
+    // Detectar sílabas especiales
+    if (s === 'que' || s === 'qui') return '🔊 Suena como "ke", "ki"';
+    if (s === 'gue' || s === 'gui') return '🔊 La "u" no se pronuncia';
+    if (s === 'ce' || s === 'ci') return '🔊 Suena como "se", "si" (en España: "ze", "zi")';
+    if (s === 'ge' || s === 'gi') return '🔊 Suena fuerte, como "je", "ji"';
+    if (s === 'lle' || s === 'lli' || s === 'llo' || s === 'llu' || s === 'lla') return '🔊 Sonido de "ll" (yema)';
+    if (s === 'rra' || s === 'rre' || s === 'rri' || s === 'rro' || s === 'rru') return '🔊 "rr" fuerte, vibra la lengua';
+    if (s.startsWith('ch')) return '🔊 Sonido de "ch"';
+    if (s.startsWith('ñ')) return '🔊 Sonido de "ñ"';
+    if (s.startsWith('gu')) return '🔊 La "u" es muda';
+    if (s.startsWith('qu')) return '🔊 La "u" es muda';
+
+    // Detectar VC (vocal + consonante)
+    if (VOWELS.includes(s[0])) {
+      return '🔊 Sílaba inversa: vocal + consonante';
+    }
+
+    return '🔊 Sílaba consonante + vocal';
+  }
+
+  // Generar nueva sílaba
+  function generateNew() {
+    if (isAnimating) return;
+    const syllable = generateSyllable();
+    showSyllable(syllable);
+  }
+
+  // ============================================================
+  // EVENTOS
+  // ============================================================
+
+  generateBtn.addEventListener('click', generateNew);
+
+  // Soporte para teclado (accesibilidad)
+  generateBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      generateNew();
+    }
+  });
+
+  // Slider de mayúsculas/minúsculas
+  caseSlider.addEventListener('input', (e) => {
+    isUppercase = e.target.value === '1';
+    updateSliderLabels();
+
+    // Actualizar el texto mostrado inmediatamente
+    if (currentSyllable) {
+      syllableText.textContent = applyCase(currentSyllable);
+    }
+  });
+
+  // También permitir tocar las etiquetas para cambiar
+  labelMinus.addEventListener('click', () => {
+    caseSlider.value = '0';
+    caseSlider.dispatchEvent(new Event('input'));
+  });
+
+  labelMayus.addEventListener('click', () => {
+    caseSlider.value = '1';
+    caseSlider.dispatchEvent(new Event('input'));
+  });
+
+  // ============================================================
+  // INICIALIZACIÓN
+  // ============================================================
+
+  // Mostrar una sílaba inicial de ejemplo
+  setTimeout(() => {
+    const initial = generateSyllable();
+    currentSyllable = initial;
+    syllableText.textContent = applyCase(initial);
+    syllableHint.textContent = getHint(initial);
+  }, 300);
+
+  // Prevenir zoom por doble tap en iOS
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+
+})();
+</script>
+
+</body>
+</html>

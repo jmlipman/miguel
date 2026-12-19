@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Generador de Números</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Comic Sans MS', 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(160deg, #ebf5fb 0%, #d6eaf8 50%, #aed6f1 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* Tarjeta de número */
+  .number-card {
+    width: 100%;
+    min-height: 220px;
+    background: #fff;
+    border-radius: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .number-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .number-text {
+    font-size: 130px;
+    font-weight: bold;
+    color: #1a5276;
+    line-height: 1;
+    text-align: center;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .number-text.pop {
+    transform: scale(1.15);
+  }
+
+  .number-text.fade {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  /* Botón grande */
+  .big-button {
+    width: 100%;
+    height: 80px;
+    border: none;
+    border-radius: 40px;
+    background: linear-gradient(135deg, #2980b9, #3498db);
+    color: #fff;
+    font-size: 26px;
+    font-weight: bold;
+    font-family: inherit;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #1a5276, 0 10px 25px rgba(41,128,185,0.4);
+    transition: transform 0.1s, box-shadow 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .big-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #1a5276, 0 5px 15px rgba(41,128,185,0.4);
+  }
+
+  .big-button .emoji {
+    font-size: 30px;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @media (max-height: 600px) {
+    .number-text { font-size: 90px; }
+    .number-card { min-height: 160px; }
+    .big-button { height: 65px; font-size: 22px; }
+    .container { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Tarjeta de número -->
+  <div class="number-card">
+    <div class="number-text" id="numberText">?</div>
+  </div>
+
+  <!-- Botón grande -->
+  <button class="big-button" id="generateBtn">
+    <span class="emoji">🔢</span> ¡Nuevo número!
+  </button>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const numberText = document.getElementById('numberText');
+  const generateBtn = document.getElementById('generateBtn');
+
+  let isAnimating = false;
+
+  function generateRandomNumber() {
+    return Math.floor(Math.random() * 100) + 1; // 1 a 100
+  }
+
+  function showNumber(num) {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    numberText.classList.add('fade');
+    numberText.classList.remove('pop');
+
+    setTimeout(() => {
+      numberText.textContent = String(num);
+
+      numberText.classList.remove('fade');
+      void numberText.offsetWidth;
+      numberText.classList.add('pop');
+
+      setTimeout(() => {
+        numberText.classList.remove('pop');
+        isAnimating = false;
+      }, 250);
+    }, 150);
+  }
+
+  function generateNew() {
+    if (isAnimating) return;
+    showNumber(generateRandomNumber());
+  }
+
+  generateBtn.addEventListener('click', generateNew);
+  generateBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      generateNew();
+    }
+  });
+
+  // Inicialización
+  setTimeout(() => {
+    numberText.textContent = String(generateRandomNumber());
+  }, 300);
+
+  // Prevenir zoom por doble tap en iOS
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+
+})();
+</script>
+
+</body>
+</html>
